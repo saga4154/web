@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Bucin Pacar: Slide Romantis + Game + Animasi</title>
+<style>
+body {
+  margin:0;
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%);
+  color: #5a2a27;
+  overflow-x: hidden;
+  user-select: none;
+}
+.container {
+  max-width:700px;
+  margin:40px auto;
+  padding:20px;
+  background: rgba(255 255 255 / 0.9);
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(255, 105, 180,0.3);
+  text-align:center;
+  position:relative;
+}
+.slide { display:none; flex-direction: column; align-items:center; }
+.slide.active { display:flex; }
+h1 { font-size:3rem; margin-bottom:15px; font-weight:700; text-shadow:1px 1px 2px #ff85a2;}
+p { font-size:1.2rem; line-height:1.5; max-width:80%; margin:0 auto 20px auto; }
+img { max-width:90%; max-height:250px; border-radius:15px; box-shadow:0 8px 16px rgba(255,105,180,0.4); margin-bottom:20px; }
+.buttons { margin-top:10px; }
+button {
+  background:#ff4b6e; border:none; padding:12px 30px; margin:0 10px; border-radius:30px;
+  font-size:1.1rem; font-weight:700; color:white; cursor:pointer;
+  box-shadow:0 5px 15px #ff4b6eaa;
+  transition: transform 0.2s ease, box-shadow 0.2s ease; user-select:none;
+}
+button:hover { transform: scale(1.1); box-shadow:0 8px 25px #ff4b6ebb; }
+#jawaban, #gameResult { margin-top:20px; font-size:1.5rem; font-weight:700; color:#d6336c; }
+.heart { position: fixed; top: -30px; font-size: 20px; animation: fall 6s linear infinite; pointer-events:none; user-select:none; z-index:9999;}
+@keyframes fall { to{ transform: translateY(110vh);} }
+#fireworksCanvas { position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:10000; }
+#guessInput { padding:10px 15px; font-size:1.2rem; border-radius:10px; border:2px solid #ff4b6e; width:200px; text-align:center;}
+</style>
+</head>
+<body>
+
+<canvas id="fireworksCanvas"></canvas>
+
+<div class="container">
+
+  <!-- Slide 1 -->
+  <div class="slide active">
+    <h1>Hai Sayang ❤️</h1>
+    <p>Aku sudah siapkan sesuatu spesial buat kamu. Klik Next ya!</p>
+  </div>
+
+  <!-- Slide 2: Surat Cinta Animasi -->
+  <div class="slide">
+    <h1>Surat Cinta 💌</h1>
+    <p id="loveLetter" style="white-space: pre-line; font-size:1.2rem; max-width:90%; margin:0 auto;"></p>
+  </div>
+
+  <!-- Slide 3: Foto Kita -->
+  <div class="slide">
+    <h1>Foto Kita 📸</h1>
+    <img src="foto1.jpg" alt="Foto kita 1" />
+    <img src="foto2.jpg" alt="Foto kita 2" />
+  </div>
+
+  <!-- Slide 4: Mini Game -->
+  <div class="slide">
+    <h1>Mini Game Cinta 🎮</h1>
+    <p>Tebak kata cinta ini!</p>
+    <p><em>Petunjuk: aisyah kalo bobo ngapain??</em></p>
+    <input type="text" id="ngiler" placeholder="Ketik jawaban kamu..."/>
+    <div class="buttons" style="margin-top:15px;">
+      <button onclick="checkGuess()">Cek Jawaban</button>
+    </div>
+    <div id="gameResult"></div>
+  </div>
+
+  <!-- Slide 5: Pertanyaan Penting -->
+  <div class="slide">
+    <h1>Pertanyaan Penting 💌</h1>
+    <p>Mau jadi pacarku selamanya?</p>
+    <div class="buttons">
+      <button onclick="jawab(event)">Iya</button>
+      <button onclick="jawab(event)">Iya Banget</button>
+    </div>
+    <div id="jawaban"></div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="buttons" style="margin-top:30px;">
+    <button id="prevBtn" onclick="changeSlide(-1)" disabled>⟵ Kembali</button>
+    <button id="nextBtn" onclick="changeSlide(1)">Next ⟶</button>
+  </div>
+</div>
+
+<script>
+// Slide navigation
+const slides = document.querySelectorAll('.slide');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+let currentSlide=0;
+function showSlide(index){
+  slides.forEach((slide,i)=>{ slide.classList.toggle('active',i===index); });
+  prevBtn.disabled=index===0;
+  nextBtn.disabled=index===slides.length-1;
+  currentSlide=index;
+  if(index===1) resetLoveLetter();
+  if(index===3) resetGame();
+  if(index!==4) document.getElementById('jawaban').textContent='';
+}
+function changeSlide(dir){ currentSlide+=dir; if(currentSlide<0)currentSlide=0; if(currentSlide>=slides.length)currentSlide=slides.length-1; showSlide(currentSlide); }
+
+// Surat cinta animasi ketik
+const loveLetterText=`Hai sayangku...
+
+Selamat ulang tahun, sayangku. 🎂❤️
+
+Hari ini adalah hari dimana orang yang paling berharga di hidupku dilahirkan ke dunia. Aku benar-benar bersyukur banget karena dari sekian banyak kemungkinan di dunia ini, aku bisa dipertemukan dengan kamu.
+
+Terima kasih sudah hadir di hidup aku. Terima kasih sudah sabar menghadapi aku dengan segala kekuranganku. Terima kasih sudah selalu ada saat aku senang, saat aku sedih, dan saat aku butuh seseorang untuk mendengarkan.
+
+Kamu bukan cuma pacarku. Kamu adalah tempat aku pulang, tempat aku bercerita, tempat aku merasa dimengerti tanpa harus banyak kata. Kamu membuat hari-hariku jauh lebih berwarna daripada sebelumnya.
+
+Aku mungkin bukan orang yang sempurna, tapi satu hal yang selalu aku pastikan adalah perasaanku ke kamu selalu tulus. Aku benar-benar sayang kamu, lebih dari yang mungkin bisa aku jelaskan dengan kata-kata.
+
+Di ulang tahunmu ini, aku berharap semua mimpi kamu perlahan menjadi nyata. Semoga kamu selalu diberi kesehatan, kebahagiaan, dan keberuntungan dalam setiap langkahmu.
+
+Dan kalau suatu hari nanti kamu merasa dunia terlalu berat, ingat saja… kamu tidak sendirian. Aku akan selalu ada di samping kamu, mendukung kamu, menjaga kamu, dan mencintai kamu.
+
+Terima kasih sudah menjadi bagian terindah dalam hidupku.
+Terima kasih sudah membuat aku merasa dicintai.
+Dan terima kasih sudah menjadi kamu.
+
+Selamat ulang tahun, cintaku.
+Aku sayang kamu hari ini, besok, dan seterusnya. 💖`;
+const loveLetterDiv=document.getElementById("loveLetter");
+let i=0;
+function typeWriter(){ if(i<loveLetterText.length){ loveLetterDiv.textContent+=loveLetterText.charAt(i); i++; setTimeout(typeWriter,50); } }
+function resetLoveLetter(){ loveLetterDiv.textContent=''; i=0; typeWriter(); }
+
+function checkGuess() {
+  const guess = guessInput.value.trim().toLowerCase();
+  if (!guess) {
+    gameResultDiv.textContent = "ngiler";
+    return;
+  }
+  if (guess === secretWord) {
+    // Langsung tampilkan ucapan dan animasi
+    gameResultDiv.textContent = "Selamat! Jawaban kamu benar ❤️";
+    createHearts(50);
+    startFireworks();
+  } else {
+    gameResultDiv.textContent = "Oops, coba lagi ya :)";
+  }
+}
+
+// Pertanyaan penting
+function jawab(event){
+  event.stopPropagation();
+  const jawabanDiv=document.getElementById('jawaban');
+  jawabanDiv.textContent='Yeeey ❤️ Kamu milik aku selamanya!';
+  createHearts(50); startFireworks();
+}
+
+// Hati jatuh
+function createHeart(){ const heart=document.createElement('div'); heart.classList.add('heart'); heart.textContent='❤️';
+heart.style.left=Math.random()*100+'vw'; heart.style.fontSize=(Math.random()*20+15)+'px'; document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),6000); }
+function createHearts(count){ for(let i=0;i<count;i++){ setTimeout(createHeart,i*100); } }
+
+// Kembang api
+const canvas=document.getElementById("fireworksCanvas"); const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+let fireworks=[],particles=[],animationFrameId;
+class Firework{ constructor(x,y,targetY){ this.x=x; this.y=y; this.targetY=targetY; this.speed=8; this.exploded=false; }
+update(){ if(this.y>this.targetY && !this.exploded) this.y-=this.speed; else if(!this.exploded){ this.exploded=true; this.explode(); } }
+explode(){ const count=40+Math.floor(Math.random()*30); for(let i=0;i<count;i++) particles.push(new Particle(this.x,this.y)); }
+draw(){ if(!this.exploded){ ctx.beginPath(); ctx.arc(this.x,this.y,3,0,Math.PI*2); ctx.fillStyle='white'; ctx.fill(); } } }
+class Particle{ constructor(x,y){ this.x=x; this.y=y; this.speedX=(Math.random()-0.5)*6; this.speedY=(Math.random()-0.5)*6; this.alpha=1; this.size=2+Math.random()*3; this.gravity=0.05; }
+update(){ this.speedY+=this.gravity; this.x+=this.speedX; this.y+=this.speedY; this.alpha-=0.02; if(this.alpha<0) this.alpha=0; }
+draw(){ ctx.save(); ctx.globalAlpha=this.alpha; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+ctx.fillStyle=`hsl(${Math.random()*360},100%,75%)`; ctx.fill(); ctx.restore(); } }
+function startFireworks(){ for(let i=0;i<6;i++) fireworks.push(new Firework(Math.random()*canvas.width,canvas.height,Math.random()*canvas.height/2));
+if(!animationFrameId){ animationLoop(); setTimeout(stopFireworks,7000); } }
+function animationLoop(){ ctx.clearRect(0,0,canvas.width,canvas.height);
+fireworks.forEach((fw,i)=>{ fw.update(); fw.draw(); if(fw.exploded) fireworks.splice(i,1); });
+particles.forEach((p,i)=>{ p.update(); p.draw(); if(p.alpha<=0) particles.splice(i,1); });
+animationFrameId=requestAnimationFrame(animationLoop); }
+function stopFireworks(){ cancelAnimationFrame(animationFrameId); fireworks=[]; particles=[]; ctx.clearRect(0,0,canvas.width,canvas.height); animationFrameId=null; }
+
+// Initialize
+showSlide(currentSlide);
+</script>
+
+</body>
+</html>
